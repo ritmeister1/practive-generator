@@ -3,10 +3,17 @@
   functions = "netlify/functions"
   command = "npm install"
 
-[[functions]]
-  name = "generate-questions"
+# Global settings for all functions
+[functions]
+  # (Optional but helpful)
+  node_bundler = "esbuild"
   included_files = ["assets/**"]
 
-[[functions]]
-  name = "pages-meta"
-  included_files = ["assets/**"]
+# Per-function overrides (object syntax)
+[functions."generate-questions"]
+  # If you only want to include the PDF for this function, uncomment below
+  # included_files = ["assets/**"]
+
+[functions."pages-meta"]
+  # If you only want to include the PDF for this function, uncomment below
+  # included_files = ["assets/**"]
