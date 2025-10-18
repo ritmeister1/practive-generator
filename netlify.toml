@@ -1,0 +1,12 @@
+[build]
+  publish = "."
+  functions = "netlify/functions"
+  command = "npm install"
+
+[[functions]]
+  name = "generate-questions"
+  included_files = ["assets/**"]
+
+[[functions]]
+  name = "pages-meta"
+  included_files = ["assets/**"]

@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Practice Sheet Generator (Experimental)</title>
+  <meta name="theme-color" content="#084742"/>
+
+  <style>
+    :root {
+      --deep-jungle: #084742;
+      --sky-magenta: #D15BAA;
+      --office-green: #0F7A2C;
+      --alabaster: #F3F4F6;
+      --card-bg: #ffffff;
+      --ink: #111827;
+      --muted-ink: #4B5563;
+      --border-color: #E5E7EB;
+      --radius: 12px;
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background-color: var(--alabaster);
+      color: var(--ink);
+    }
+    .wrap {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: saturate(1.2) blur(10px);
+      border-bottom: 1px solid var(--border-color);
+      padding: 12px 0;
+    }
+    header .bar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+    }
+    .title {
+      font-weight: 800;
+      font-size: 20px;
+      color: var(--deep-jungle);
+    }
+    .pill {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted-ink);
+      background: var(--alabaster);
+      border: 1px solid var(--border-color);
+      padding: 6px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .input, .btn {
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      font-family: inherit;
+    }
+    .input {
+      width: 100%;
+      border: 1px solid var(--border-color);
+      background: var(--card-bg);
+      color: var(--ink);
+      outline: none.
+    }
+    .input:focus {
+      outline: 2px solid var(--sky-magenta);
+      border-color: var(--sky-magenta);
+    }
+    .btn {
+      border: 0;
+      cursor: pointer;
+      color: #fff;
+      background: var(--office-green);
+      box-shadow: var(--shadow);
+      transition: background-color .15s ease;
+    }
+    .btn:hover { background: #0b5a20; }
+    .btn.secondary { background: var(--deep-jungle); }
+
+    main { padding-top: 24px; }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+    .card-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .card-title {
+      font-size: 18px;
+      font-weight: 800;
+    }
+    .card-body { padding: 16px; }
+
+    .row { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center; }
+    @media (max-width: 700px) { .row { grid-template-columns: 1fr; } }
+
+    .placeholder {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--muted-ink);
+      font-weight: 500;
+      box-shadow: var(--shadow);
+    }
+
+    ol.questions { margin: 0; padding-left: 1.2rem; }
+    ol.questions li { margin: 8px 0; }
+
+    #status { font-size:13px; color:var(--muted-ink); margin-top:8px; }
+
+    #loadingOverlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      z-index: 9999;
+    }
+    #loadingOverlay.active { display: flex; }
+    .spinner {
+      width: 48px; height: 48px;
+      border: 4px solid #ddd;
+      border-top-color: var(--office-green);
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-text {
+      margin-top: 12px;
+      font-weight: 600;
+      color: var(--deep-jungle);
+      font-size: 15px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <div class="title">Practice Sheet Generator (Experimental)</div>
+      <div id="bookMeta" class="pill">Loading pages…</div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card">
+      <div class="card-header">
+        <span class="card-title">Generate from Book Page</span>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <input id="pageInput" class="input" type="number" min="1" placeholder="Enter book page number, e.g. 40" />
+          <button id="generateBtn" class="btn">Generate</button>
+          <button id="pdfBtn" class="btn secondary">Generate PDF</button>
+        </div>
+        <div id="status">Enter a page number and click Generate.</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <span class="card-title">Worksheet</span>
+        <span id="resultMeta" class="pill" style="display:none"></span>
+      </div>
+      <div class="card-body" id="resultBody">
+        <div class="placeholder">No worksheet yet. Generate to begin.</div>
+      </div>
+    </section>
+  </main>
+
+  <div id="loadingOverlay">
+    <div class="spinner"></div>
+    <div class="loading-text">Generating worksheet… please wait</div>
+  </div>
+
+  <script>
+    (function(){
+      const API_BASE = ''; // Netlify Functions (same site)
+
+      const pageInput = document.getElementById('pageInput');
+      const generateBtn = document.getElementById('generateBtn');
+      const pdfBtn = document.getElementById('pdfBtn');
+      const statusEl = document.getElementById('status');
+      const resultBody = document.getElementById('resultBody');
+      const resultMeta = document.getElementById('resultMeta');
+      const bookMeta = document.getElementById('bookMeta');
+      const overlay = document.getElementById('loadingOverlay');
+
+      let totalPages = null;
+      let latestQuestions = [];
+
+      function esc(s){ return (s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+      function renderQuestions(questions, meta){
+        resultBody.innerHTML = '<ol class="questions">'+questions.map(q => '<li>'+esc(q)+'</li>').join('')+'</ol>';
+        resultMeta.style.display = '';
+        resultMeta.textContent = meta?.bookPage
+          ? ('Book Page ' + meta.bookPage + (meta?.pdfPage ? ('  •  PDF ' + meta.pdfPage) : ''))
+          : '';
+        latestQuestions = questions;
+      }
+
+      function showPlaceholder(msg){
+        resultBody.innerHTML = '<div class="placeholder">'+esc(msg)+'</div>';
+        resultMeta.style.display = 'none';
+      }
+
+      function setStatus(msg, ok=false){
+        statusEl.style.color = ok ? '#0f5132' : 'var(--muted-ink)';
+        statusEl.textContent = msg;
+      }
+
+      function showLoading(show){ overlay.classList.toggle('active', show); }
+
+      async function loadMeta(){
+        try {
+          const r = await fetch(`${API_BASE}/.netlify/functions/pages-meta`);
+          const j = await r.json();
+          if(j?.totalPages){
+            totalPages = j.totalPages;
+            bookMeta.textContent = 'Book • ' + totalPages + ' pages';
+          } else bookMeta.textContent = 'Pages unknown';
+        } catch {
+          bookMeta.textContent = 'Backend offline';
+        }
+      }
+
+      async function generateWorksheet(){
+        const n = Number(pageInput.value);
+        if(!Number.isInteger(n) || n<=0){
+          setStatus('Please enter a valid page number.');
+          return;
+        }
+        generateBtn.disabled = true;
+        pdfBtn.disabled = true;
+        showLoading(true);
+        setStatus('Generating questions…');
+        try {
+          const r = await fetch(`${API_BASE}/.netlify/functions/generate-questions`, {
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({ bookPage: n })
+          });
+          const j = await r.json();
+          if(j?.error) throw new Error(j.error);
+          const qs = Array.isArray(j?.questions) ? j.questions : [];
+          if(!qs.length){
+            showPlaceholder('Model returned no questions.');
+            setStatus('No questions returned.');
+            return;
+          }
+          renderQuestions(qs, j?.meta);
+          setStatus('Generated ' + qs.length + ' questions.', true);
+        } catch(e){
+          showPlaceholder('Error: ' + e.message);
+          setStatus('Error: ' + e.message);
+        } finally {
+          generateBtn.disabled = false;
+          pdfBtn.disabled = false;
+          showLoading(false);
+        }
+      }
+
+      async function generatePDF(){
+        if(!latestQuestions.length){
+          setStatus('Generate a worksheet first.');
+          return;
+        }
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+        doc.setFont('Helvetica');
+        doc.setFontSize(16);
+        doc.text('Practice Worksheet', 40, 60);
+        doc.setFontSize(12);
+        let y = 90;
+        latestQuestions.forEach((q, i) => {
+          const lines = doc.splitTextToSize((i+1)+'. '+q, 500);
+          doc.text(lines, 40, y);
+          y += (lines.length * 18);
+          if(y > 750){ doc.addPage(); y = 60; }
+        });
+        doc.save('worksheet.pdf');
+        setStatus('PDF generated.', true);
+      }
+
+      generateBtn.addEventListener('click', generateWorksheet);
+      pdfBtn.addEventListener('click', generatePDF);
+      pageInput.addEventListener('keydown', e => { if(e.key==='Enter') generateWorksheet(); });
+
+      loadMeta();
+    })();
+  </script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</body>
+</html>

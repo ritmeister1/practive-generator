@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-KL8SR322VX"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-KL8SR322VX');
+    </script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Homework & Classwork - Admin</title>
+    <meta name="theme-color" content="#D15BAA"/>
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/images/icon-192x192.png"> 
+    <style>
+        :root{
+            --sky-magenta:#D15BAA; --deep-jungle:#084742; --office-green:#0F7A2C;
+            --saffron:#F2BD2D; --alabaster:#F3F4F6; --danger-red: #DC2626;
+            --bg:var(--alabaster); --card:#ffffff; --ink:var(--deep-jungle);
+            --muted:color-mix(in srgb, var(--deep-jungle) 60%, white);
+            --pri:var(--sky-magenta); --accent:var(--office-green); --warn:var(--saffron);
+            --radius:16px; --gap:16px; --pad:16px;
+            --shadow:0 8px 25px rgba(8,71,66,.08);
+            --shadow-lg:0 12px 40px rgba(8,71,66,.12);
+        }
+        *{box-sizing:border-box}
+        html, body {max-width:100%; overflow-x:hidden; scroll-behavior: smooth;}
+        body{
+            margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;
+            background:var(--bg);color:var(--ink); font-size: 15px;
+            -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .wrap{max-width:1200px;margin:0 auto;padding:12px 16px}
+        header{
+            position:sticky;top:0;z-index:10;border-bottom:1px solid #e5e7eb;
+            background:rgba(255,255,255,.8); backdrop-filter:saturate(1.2) blur(10px);
+        }
+        header .bar{display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; align-items: center;}
+        select.header-select, select, input, textarea{
+            width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 10px;
+            background:#fff; font-size:14px; color: var(--ink);
+        }
+        select:focus, input:focus, textarea:focus{outline:2px solid color-mix(in srgb, var(--pri) 45%, transparent);border-color:var(--pri)}
+        label{font-size:12px;color:var(--muted);display:block;margin-bottom:6px;font-weight:600;}
+        
+        .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:var(--pad); border:1px solid #e5e7eb;}
+        .card h2 {margin: 0 0 var(--pad) 0; padding-bottom: var(--pad); border-bottom: 1px solid #f3f4f6; font-size: 18px;}
+        .grid{display:grid;gap:var(--gap)}
+        .g2{grid-template-columns:1fr 1fr}
+
+        /* Forms & Buttons */
+        .tabs{display:flex;gap:8px;margin-bottom:var(--pad);}
+        .tab{flex:1;text-align:center;border:1px solid #d1d5db;background:#fff;border-radius:999px;padding:8px 10px;cursor:pointer;font-size:13px;font-weight:600;transition: all .2s ease;}
+        .tab.active[data-type="homework"]{background:var(--pri);color:#fff;border-color:var(--pri)}
+        .tab.active[data-type="classwork"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+        .seg { display: flex; gap: 8px; }
+        .seg button {
+            flex: 1; border: 1px solid #d1d5db; background: var(--card); padding: 8px 10px;
+            border-radius: 10px; color: var(--ink); cursor: pointer; font-size: 13px; font-weight: 600;
+        }
+        .seg button.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+        .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:10px;padding:8px 12px;font-weight:600;cursor:pointer;font-size:13px;white-space:nowrap;transition:transform .1s ease, filter .15s ease, box-shadow .15s ease;}
+        .btn:disabled { cursor: not-allowed; filter: grayscale(0.6); opacity: 0.7; }
+        .btn-primary{background:var(--pri);color:#fff;box-shadow:0 4px 14px color-mix(in srgb, var(--pri) 30%, transparent)}
+        .btn-accent{background:var(--accent);color:#fff;box-shadow:0 4px 14px color-mix(in srgb, var(--accent) 30%, transparent)}
+        .btn-danger{background:var(--danger-red);color:#fff;box-shadow:0 4px 14px color-mix(in srgb, var(--danger-red) 30%, transparent)}
+        .btn-ghost{background:var(--card);color:var(--ink);border:1px solid #d1d5db}
+        .form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+        .hide{display:none !important}
+        .pill{display:inline-block;padding:3px 8px;border-radius:999px;font-size:11px;background: color-mix(in srgb, var(--pri) 12%, transparent);color:var(--pri);font-weight:700}
+        .pill.classwork { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); }
+        .visually-file{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+        
+        #dropZone {
+            border: 2px dashed #d1d5db; border-radius: 10px; padding: 16px; text-align: center;
+            color: var(--muted); font-weight: 600; margin-top: 8px; transition: all .2s ease;
+        }
+        #dropZone.dragover { border-color: var(--pri); background: color-mix(in srgb, var(--pri) 10%, transparent); }
+        .thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+        .thumb-item { position: relative; }
+        .thumb-item img{height:60px;width:60px;object-fit:cover;border-radius:8px;display:block;border: 1px solid #e5e7eb;}
+        .thumb-item .del-btn {
+            position: absolute; top: -6px; right: -6px; background: var(--danger-red); color: white;
+            border: 2px solid white; border-radius: 50%; width: 22px; height: 22px;
+            display: flex; align-items: center; justify-content: center; font-size: 14px;
+            font-weight: bold; cursor: pointer; line-height: 1; padding: 0;
+        }
+
+        .data-list { display: flex; flex-direction: column; gap: 12px; }
+        .data-card {
+            background: #fff; border: 1px solid #e5e7eb; border-radius: 12px;
+            padding: 12px; display: flex; flex-direction: column; gap: 10px;
+            transition: box-shadow .2s ease;
+        }
+        .data-card:hover { box-shadow: 0 4px 12px rgba(8,71,66,.08); }
+        .data-card-header { display: flex; justify-content: space-between; align-items: center; }
+        .data-card-header .subject { font-weight: 700; font-size: 16px; }
+        .data-card-header .mode { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: capitalize; }
+        .data-card-details { font-size: 14px; color: #334155; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+        .data-card-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+        .data-card-actions .btn { padding: 6px 10px; font-size: 12px; }
+        .data-card .thumbs img { height: 50px; width: 50px; }
+        
+        dialog { border: 1px solid #e5e7eb; border-radius: var(--radius); box-shadow: var(--shadow-lg); padding: 0; max-width: 500px; width: calc(100vw - 32px); }
+        dialog::backdrop { background: rgba(8, 71, 66, 0.4); backdrop-filter: blur(4px); }
+        dialog h3 { padding: var(--pad); margin: 0; background: #fafafa; border-bottom: 1px solid #e5e7eb; font-size: 16px; }
+        dialog .dialog-content { padding: var(--pad); }
+        dialog form { padding: var(--pad); }
+        dialog .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; padding: 0 var(--pad) var(--pad); }
+        dialog .form-actions { padding: 0; margin-top: 16px; }
+        #toast-container { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 2000; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+        .toast { padding: 12px 20px; border-radius: 999px; color: white; font-weight: 600; box-shadow: var(--shadow-lg); opacity: 0; transform: translateY(20px); transition: opacity 0.3s ease, transform 0.3s ease; }
+        .toast.show { opacity: 1; transform: translateY(0); }
+        .toast.success { background: var(--accent); }
+        .toast.error { background: var(--danger-red); }
+        
+        footer.small{max-width:900px;margin:24px auto 40px;color:#6b7280;font-size:12px;padding:0 16px; text-align: center; line-height: 1.6;}
+        footer.small a{ color: var(--accent); font-weight: 600; text-decoration: none; }
+        footer.small a:hover { text-decoration: underline; }
+
+        .layout-cols { display: grid; gap: var(--gap); }
+        @media (min-width: 900px) { .layout-cols { grid-template-columns: 420px 1fr; align-items: start; } }
+        @media (max-width: 640px) { header .bar { grid-template-columns: 1fr; } .g2 { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="wrap bar" role="group">
+            <div><select id="schoolSelect" class="header-select"></select></div>
+            <div><select id="gradeSelect" class="header-select"></select></div>
+            <div><select id="sectionSelect" class="header-select"></select></div>
+        </div>
+    </header>
+
+    <main class="wrap" style="margin-top:16px">
+        <div class="layout-cols">
+            <div class="forms-col grid">
+                <section class="card">
+                    <div class="tabs" role="tablist">
+                        <button id="tabHomework" type="button" class="tab active" data-type="homework">Homework</button>
+                        <button id="tabClasswork" type="button" class="tab" data-type="classwork">Classwork</button>
+                    </div>
+                    <form id="entryForm" class="grid" novalidate>
+                        <div class="g2">
+                            <div><label for="entrySubject">Subject</label><select id="entrySubject" required></select></div>
+                            <div><label>Mode</label><div class="seg"><button type="button" data-mode="notebook" class="active">Notebook</button><button type="button" data-mode="textbook">Textbook</button></div></div>
+                        </div>
+                        <div id="notebookBox"><label for="entryDetails">Details (Notebook)</label><textarea id="entryDetails" rows="3"></textarea></div>
+                        <div id="textbookBox" class="hide g2">
+                            <div><label for="entryPage">Page</label><input id="entryPage" type="text" placeholder="e.g., 42" /></div>
+                            <div><label for="entryExercise">Exercise</label><input id="entryExercise" type="text" placeholder="e.g., Ex 3.2" /></div>
+                        </div>
+                        <div id="dropZone"><p>Drag & drop photos here, or click the button</p></div>
+                        <div id="preview" class="thumbs"></div>
+                        <div class="form-actions">
+                            <input id="photos" type="file" accept="image/*" capture="environment" multiple class="visually-file" />
+                            <label for="photos" class="btn btn-ghost">Add Photos</label>
+                            <button id="submitBtn" type="submit" class="btn btn-primary">Add Homework</button>
+                        </div>
+                    </form>
+                </section>
+                <section class="card">
+                    <h2>Reminders</h2>
+                    <form id="remForm" class="grid" novalidate style="padding-bottom: 16px; border-bottom: 1px solid #f3f4f6; margin-bottom: 16px;">
+                        <div class="g2">
+                            <div><label for="remSubject">Subject</label><select id="remSubject" required></select></div>
+                            <div><label for="remDue">Due date</label><input id="remDue" type="date" required /></div>
+                        </div>
+                        <div><label for="remNotes">Reminder notes</label><textarea id="remNotes" rows="2" placeholder="e.g., Submit project file..."></textarea></div>
+                        <div class="form-actions"><button type="submit" class="btn btn-primary">Add Reminder</button></div>
+                    </form>
+                    <div id="remindersList" class="data-list"><p class="muted" style="padding: 0 16px 16px;">No upcoming reminders.</p></div>
+                </section>
+            </div>
+            
+            <div class="data-col grid">
+                <div>
+                    <button id="shareBtn" class="btn btn-accent" style="width: 100%; padding: 12px; font-size: 15px;">Share Update</button>
+                </div>
+                <section class="card">
+                    <h2>Today’s Homework <span id="todayLabel" class="muted"></span></h2>
+                    <div id="todayHWList" class="data-list"><p class="muted" style="padding: 0 16px 16px;">No homework yet for today.</p></div>
+                </section>
+                <section class="card">
+                    <h2>Today’s Classwork <span id="todayLabel2" class="muted"></span></h2>
+                    <div id="todayCWList" class="data-list"><p class="muted" style="padding: 0 16px 16px;">No classwork yet for today.</p></div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <footer class="small">
+        <p>Disclaimer: This is NOT an official MSVV app. This is a “bored-and-slightly-annoyed parent” creation, stitched together so Kabir and Kavya can sort their school stuff without driving me insane. Suggestions, complaints, love letters and dad jokes can be sent to <a href="mailto:unlikely@klasspad.com">unlikely@klasspad.com</a>. All the data on this site is human generated and AI extracted. Humans and AI can make mistakes, so always double-check.</p>
+    </footer>
+
+    <div id="toast-container"></div>
+
+    <dialog id="confirmDialog">
+        <h3 id="confirmTitle">Confirm Action</h3>
+        <div class="dialog-content"><p id="confirmMessage">Are you sure?</p></div>
+        <div class="dialog-actions">
+            <button id="confirmCancel" class="btn btn-ghost">Cancel</button>
+            <button id="confirmOk" class="btn btn-danger">Confirm</button>
+        </div>
+    </dialog>
+    
+    <dialog id="addSchoolDlg">
+        <form id="addSchoolForm" method="dialog">
+            <h3>Add a school</h3>
+            <div class="grid">
+                <label for="newSchoolName">School name</label>
+                <input id="newSchoolName" type="text" placeholder="e.g., Modern School XYZ, City" required />
+            </div>
+            <div class="form-actions">
+                <button type="button" id="addSchoolCancel" class="btn btn-ghost">Cancel</button>
+                <button type="submit" class="btn btn-primary">Submit</button>
+            </div>
+            <p style="font-size:11px; color:var(--muted); margin-top: 10px;">Submitting opens your email client. It does not add the school automatically.</p>
+        </form>
+    </dialog>
+    
+    <dialog id="editDlg">
+        <form method="dialog" id="editForm">
+            <h3>Edit Entry</h3>
+            <input type="hidden" id="editId" />
+            <div class="grid" style="gap: 16px;">
+                <div class="g2">
+                    <div><label for="editSubject">Subject</label><select id="editSubject"></select></div>
+                    <div><label for="editType">Type</label><select id="editType"><option value="homework">Homework</option><option value="classwork">Classwork</option></select></div>
+                </div>
+                <div><label for="editMode">Mode</label><select id="editMode"><option value="notebook">Notebook</option><option value="textbook">Textbook</option></select></div>
+                <div id="editNotebookBox"><label for="editDetails">Details</label><textarea id="editDetails" rows="3"></textarea></div>
+                <div id="editTextbookBox" class="hide g2">
+                    <div><label for="editPage">Page</label><input id="editPage" type="text" /></div>
+                    <div><label for="editExercise">Exercise</label><input id="editExercise" type="text" /></div>
+                </div>
+                <div><label>Existing Photos</label><div id="editPhotosPreview" class="thumbs"></div></div>
+            </div>
+            <div class="form-actions">
+                <button id="editDeleteBtn" type="button" class="btn btn-danger" style="margin-right: auto;">Delete</button>
+                <button type="button" class="btn btn-ghost" onclick="this.closest('dialog').close()">Cancel</button>
+                <button id="editSaveBtn" type="button" class="btn btn-primary">Save</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="remEditDlg">
+        <form method="dialog" id="remEditForm">
+            <h3>Edit Reminder</h3>
+            <input type="hidden" id="remEditId" />
+            <div class="grid" style="gap: 16px;">
+                <div class="g2">
+                    <div><label for="remEditSubject">Subject</label><select id="remEditSubject"></select></div>
+                    <div><label for="remEditDue">Due date</label><input id="remEditDue" type="date" /></div>
+                </div>
+                <div><label for="remEditNotes">Notes</label><textarea id="remEditNotes" rows="3"></textarea></div>
+            </div>
+            <div class="form-actions">
+                <button id="remEditDeleteBtn" type="button" class="btn btn-danger" style="margin-right: auto;">Delete</button>
+                <button type="button" class="btn btn-ghost" onclick="this.closest('dialog').close()">Cancel</button>
+                <button id="remEditSaveBtn" type="button" class="btn btn-primary">Save Changes</button>
+            </div>
+        </form>
+    </dialog>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+    import { getFirestore, collection, addDoc, query, where, orderBy, onSnapshot, serverTimestamp, updateDoc, doc, getDoc, deleteDoc, arrayUnion, getDocs, arrayRemove } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+    import { getStorage, ref, uploadBytesResumable, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-storage.js";
+
+    const firebaseConfig = { apiKey: "AIzaSyC7DdcAcWJtfPqEdl3XGS_Cu4pjJVH_3iI", authDomain: "homework-8bb7b.firebaseapp.com", projectId: "homework-8bb7b", storageBucket: "homework-8bb7b.firebasestorage.app", messagingSenderId: "715043358243", appId: "1:715043358243:web:12c6a4e9b7ca130b6a1396" };
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const storage = getStorage(app);
+    const entriesCol = collection(db, "entries");
+    const remindersCol = collection(db, "reminders");
+    const schoolsCol = collection(db, "schools");
+    
+    const SUBJECTS = ["English", "Hindi", "Maths", "EVS", "GK", "Computers", "Artificial Intelligence", "General"];
+    const BUILTIN_SCHOOLS = ["Modern School Vasant Vihar, Delhi", "Modern School Barakhamba Road, Delhi"];
+    const ADD_VALUE = "__ADD__";
+    const today = new Date();
+    const todayISO = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+    
+    let currentClass = parseInt(localStorage.getItem("selectedClass")) || 1;
+    let currentSection = localStorage.getItem("selectedSection") || "A";
+    let currentSchool = localStorage.getItem("selectedSchool") || BUILTIN_SCHOOLS[0];
+    let currentEntryType = 'homework';
+    let currentEntryMode = 'notebook';
+    let pendingPhotos = [];
+    let unsubHW, unsubCW, unsubRems;
+
+    function showToast(message, type = 'success', duration = 3000) {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(() => toast.classList.add('show'), 10);
+        setTimeout(() => {
+            toast.classList.remove('show');
+            toast.addEventListener('transitionend', () => toast.remove());
+        }, duration);
+    }
+    
+    const confirmDialog = document.getElementById('confirmDialog');
+    function showConfirmDialog({ title, message, okClass = 'btn-danger', onConfirm }) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        const okBtn = document.getElementById('confirmOk');
+        okBtn.className = `btn ${okClass}`;
+        okBtn.onclick = () => { onConfirm(); confirmDialog.close(); };
+        confirmDialog.showModal();
+    }
+    document.getElementById('confirmCancel').addEventListener('click', () => confirmDialog.close());
+
+    function updateEntryFormUI() {
+        const isHW = currentEntryType === 'homework';
+        const submitBtn = document.getElementById('submitBtn');
+        document.getElementById('tabHomework').classList.toggle('active', isHW);
+        document.getElementById('tabClasswork').classList.toggle('active', !isHW);
+        submitBtn.textContent = isHW ? 'Add Homework' : 'Add Classwork';
+        submitBtn.className = isHW ? 'btn btn-primary' : 'btn btn-accent';
+        
+        document.getElementById('notebookBox').classList.toggle('hide', currentEntryMode !== 'notebook');
+        document.getElementById('textbookBox').classList.toggle('hide', currentEntryMode !== 'textbook');
+        document.querySelectorAll('#entryForm .seg button').forEach(b => {
+            b.classList.toggle('active', b.dataset.mode === currentEntryMode);
+        });
+    }
+
+    const rowSummary = (e) => {
+        const d=(e.details||'').trim(), p=(e.page||'').trim(), x=(e.exercise||'').trim();
+        return (e.mode||'notebook')==='textbook' ? [p&&`Page ${p}`, x&&`Ex ${x}`].filter(Boolean).join(', ')||d||'—' : d||'—';
+    };
+    
+    const renderPhotoThumbs = (urls) => urls && urls.length ? `<div class="thumbs">${urls.map(u => `<a href="${u}" target="_blank"><img src="${u}"></a>`).join('')}</div>` : '';
+
+    function entryCardHtml(e) {
+        return `
+        <div class="data-card" data-id="${e.id}">
+            <div class="data-card-header">
+                <span class="subject">${e.subject}</span>
+                <span class="mode">${e.mode || 'notebook'}</span>
+            </div>
+            <div class="data-card-details">${rowSummary(e)}</div>
+            ${renderPhotoThumbs(e.photoURLs)}
+            <div class="data-card-actions">
+                <button type="button" class="btn btn-ghost" data-action="addphotos">Add Photos</button>
+                <button type="button" class="btn btn-ghost" data-action="edit">Edit</button>
+                <button type="button" class="btn btn-ghost" data-action="delete">Delete</button>
+            </div>
+        </div>`;
+    }
+
+    function reminderCardHtml(r) {
+        return `
+        <div class="data-card" data-remid="${r.id}">
+            <div class="data-card-header">
+                <span class="subject">${r.subject}</span>
+                <span class="mode">${r.dueDate.split("-").reverse().join("-")}</span>
+            </div>
+            <div class="data-card-details">${r.notes}</div>
+            <div class="data-card-actions">
+                <button type="button" class="btn btn-ghost" data-rem-action="edit">Edit</button>
+                <button type="button" class="btn btn-ghost" data-rem-action="delete">Delete</button>
+            </div>
+        </div>`;
+    }
+
+    function attachListeners() {
+        [unsubHW, unsubCW, unsubRems].forEach(unsub => unsub && unsub());
+        const baseQuery = (type) => query(entriesCol, where("school","==",currentSchool), where("class","==",currentClass), where("section","==",currentSection), where("dateStr","==",todayISO), where("type","==",type), orderBy("createdAt","desc"));
+        const remQuery = query(remindersCol, where("school","==",currentSchool), where("class","==",currentClass), where("section","==",currentSection), where("dueDate", ">=", todayISO), orderBy("dueDate","asc"));
+        const render = (snap, el, emptyMsg, htmlFn) => {
+            el.innerHTML = snap.empty ? `<p class="muted" style="padding: 0 16px 16px;">${emptyMsg}</p>` : snap.docs.map(d => htmlFn({id:d.id,...d.data()})).join('');
+        };
+        unsubHW = onSnapshot(baseQuery('homework'), s => render(s, document.getElementById('todayHWList'), 'No homework yet.', entryCardHtml));
+        unsubCW = onSnapshot(baseQuery('classwork'), s => render(s, document.getElementById('todayCWList'), 'No classwork yet.', entryCardHtml));
+        unsubRems = onSnapshot(remQuery, s => render(s, document.getElementById('remindersList'), 'No upcoming reminders.', reminderCardHtml));
+    }
+
+    async function handleDeleteEntry(id) {
+        const docRef = doc(db, 'entries', id);
+        const docSnap = await getDoc(docRef);
+        if (docSnap.exists()) {
+            const urls = docSnap.data().photoURLs || [];
+            await Promise.all(urls.map(url => deleteObject(ref(storage, url)).catch(console.warn)));
+        }
+        await deleteDoc(docRef);
+        showToast('Entry deleted.', 'success');
+    }
+    
+    async function handleAddPhotos(id, files) {
+        if (!files || files.length === 0) return;
+        showToast(`Uploading ${files.length} photo(s)...`);
+        const urls = await uploadFiles(id, files);
+        if (urls.length > 0) {
+            await updateDoc(doc(db, 'entries', id), { photoURLs: arrayUnion(...urls) });
+            showToast('Photos added successfully!', 'success');
+        }
+    }
+
+    document.addEventListener('click', async (e) => {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+
+        if (btn.matches('.tab')) { currentEntryType = btn.dataset.type; updateEntryFormUI(); }
+        if (btn.matches('.seg button')) { currentEntryMode = btn.dataset.mode; updateEntryFormUI(); }
+        
+        const card = e.target.closest('.data-card');
+        const id = card?.dataset.id, remId = card?.dataset.remid;
+        
+        if (id && btn.dataset.action === 'delete') {
+            showConfirmDialog({ title: 'Delete Entry?', message: 'This will permanently delete the entry and all its photos.', onConfirm: () => handleDeleteEntry(id) });
+        }
+        if (remId && btn.dataset.remAction === 'delete') {
+            showConfirmDialog({ title: 'Delete Reminder?', message: 'Are you sure?', onConfirm: () => { deleteDoc(doc(db, 'reminders', remId)); showToast('Reminder deleted.'); } });
+        }
+        
+        if (id && btn.dataset.action === 'addphotos') {
+            const picker = document.createElement('input');
+            picker.type = 'file'; picker.accept = 'image/*'; picker.multiple = true;
+            picker.onchange = () => handleAddPhotos(id, picker.files);
+            picker.click();
+        }
+
+        if (id && btn.dataset.action === 'edit') {
+            const ds = await getDoc(doc(db,'entries',id));
+            if(!ds.exists()) return;
+            const eData = ds.data();
+            const dlg = document.getElementById('editDlg');
+            dlg.querySelector('#editId').value = id;
+            dlg.querySelector('#editSubject').value = eData.subject || "English";
+            dlg.querySelector('#editType').value = eData.type || "homework";
+            dlg.querySelector('#editMode').value = eData.mode || "notebook";
+            dlg.querySelector('#editDetails').value = eData.details || "";
+            dlg.querySelector('#editPage').value = eData.page || "";
+            dlg.querySelector('#editExercise').value = eData.exercise || "";
+            
+            const isText = (eData.mode||'notebook')==='textbook';
+            dlg.querySelector('#editTextbookBox').classList.toggle('hide', !isText);
+            dlg.querySelector('#editNotebookBox').classList.toggle('hide', isText);
+
+            const previewEl = dlg.querySelector('#editPhotosPreview');
+            previewEl.innerHTML = (eData.photoURLs && eData.photoURLs.length)
+                ? eData.photoURLs.map(url => `<div class="thumb-item"><img src="${url}" alt="photo"><button type="button" class="del-btn" data-url="${encodeURIComponent(url)}">&times;</button></div>`).join('')
+                : '<p class="muted">No photos attached.</p>';
+            dlg.showModal();
+        }
+
+        if (remId && btn.dataset.remAction === 'edit') {
+            const ds = await getDoc(doc(db,'reminders',remId));
+            if(!ds.exists()) return;
+            const rData = ds.data();
+            const dlg = document.getElementById('remEditDlg');
+            dlg.querySelector('#remEditId').value = remId;
+            dlg.querySelector('#remEditSubject').value = rData.subject || "General";
+            dlg.querySelector('#remEditDue').value = rData.dueDate || todayISO;
+            dlg.querySelector('#remEditNotes').value = rData.notes || "";
+            dlg.showModal();
+        }
+    });
+
+    function handleFileSelect(files) { pendingPhotos.push(...Array.from(files)); renderPendingThumbs(); }
+    function renderPendingThumbs() {
+        document.getElementById('preview').innerHTML = pendingPhotos.map((f, i) => `
+            <div class="thumb-item"><img src="${URL.createObjectURL(f)}"><button type="button" class="del-btn" data-index="${i}">&times;</button></div>`).join('');
+    }
+    document.getElementById('preview').addEventListener('click', e => { if (e.target.matches('.del-btn')) { pendingPhotos.splice(parseInt(e.target.dataset.index, 10), 1); renderPendingThumbs(); } });
+    document.getElementById('photos').addEventListener('change', (e) => handleFileSelect(e.target.files));
+    const dropZone = document.getElementById('dropZone');
+    dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+    dropZone.addEventListener('drop', e => { e.preventDefault(); dropZone.classList.remove('dragover'); handleFileSelect(e.dataTransfer.files); });
+    document.addEventListener('paste', e => { if (e.clipboardData.files.length) { handleFileSelect(e.clipboardData.files); showToast('Pasted images added!', 'success'); } });
+
+    async function uploadFiles(entryId, files) {
+        return Promise.all(Array.from(files).map(file => {
+            const fileRef = ref(storage, `entries/${entryId}/${Date.now()}-${file.name}`);
+            return uploadBytesResumable(fileRef, file).then(s => getDownloadURL(s.ref));
+        }));
+    }
+    
+    document.getElementById('entryForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const submitBtn = document.getElementById('submitBtn');
+        submitBtn.disabled = true;
+        try {
+            const docRef = await addDoc(entriesCol, {
+                school: currentSchool, class: currentClass, section: currentSection,
+                dateStr: todayISO, createdAt: serverTimestamp(), type: currentEntryType, mode: currentEntryMode,
+                subject: document.getElementById('entrySubject').value, details: document.getElementById('entryDetails').value,
+                page: document.getElementById('entryPage').value, exercise: document.getElementById('entryExercise').value, photoURLs: []
+            });
+            if (pendingPhotos.length) {
+                const urls = await uploadFiles(docRef.id, pendingPhotos);
+                await updateDoc(docRef, { photoURLs: urls });
+            }
+            showToast(`${currentEntryType} added!`, 'success');
+            document.getElementById('entryForm').reset();
+            pendingPhotos = []; renderPendingThumbs(); currentEntryMode = 'notebook'; updateEntryFormUI();
+        } catch (err) { console.error("Submission failed:", err); showToast('Failed to save entry.', 'error');
+        } finally { submitBtn.disabled = false; }
+    });
+    
+    document.getElementById('remForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const dueDate = document.getElementById('remDue').value;
+        if (!dueDate) { showToast('Please select a due date.', 'error'); return; }
+        await addDoc(remindersCol, {
+            class: currentClass, section: currentSection, school: currentSchool,
+            subject: document.getElementById('remSubject').value,
+            dueDate: dueDate,
+            notes: document.getElementById('remNotes').value,
+            createdAt: serverTimestamp()
+        });
+        showToast('Reminder added.', 'success');
+        e.target.reset();
+    });
+
+    const editDlg = document.getElementById('editDlg');
+    document.getElementById('editSaveBtn').addEventListener('click', async () => {
+        const id = editDlg.querySelector('#editId').value;
+        if (!id) return;
+        await updateDoc(doc(db,'entries',id), {
+            subject: editDlg.querySelector('#editSubject').value, type: editDlg.querySelector('#editType').value,
+            mode: editDlg.querySelector('#editMode').value, details: editDlg.querySelector('#editDetails').value,
+            page: editDlg.querySelector('#editPage').value, exercise: editDlg.querySelector('#editExercise').value
+        });
+        showToast('Entry updated.', 'success');
+        editDlg.close();
+    });
+    document.getElementById('editDeleteBtn').addEventListener('click', async () => {
+        const id = editDlg.querySelector('#editId').value;
+        if (!id) return;
+        showConfirmDialog({ title: 'Delete Entry?', message: 'This will permanently delete the entry and all its photos.', onConfirm: () => { handleDeleteEntry(id); editDlg.close(); } });
+    });
+    editDlg.querySelector('#editPhotosPreview').addEventListener('click', async (e) => {
+        if(e.target.matches('.del-btn')) {
+            const id = editDlg.querySelector('#editId').value;
+            const url = decodeURIComponent(e.target.dataset.url);
+            showConfirmDialog({ title: 'Delete Photo?', message: 'Delete this photo permanently?', onConfirm: async () => {
+                await deleteObject(ref(storage, url));
+                await updateDoc(doc(db, 'entries', id), { photoURLs: arrayRemove(url) });
+                e.target.parentElement.remove();
+                showToast('Photo deleted.');
+            }});
+        }
+    });
+
+    const remEditDlg = document.getElementById('remEditDlg');
+    document.getElementById('remEditSaveBtn').addEventListener('click', async () => {
+        const id = remEditDlg.querySelector('#remEditId').value;
+        if(!id) return;
+        await updateDoc(doc(db,'reminders',id), {
+            subject: remEditDlg.querySelector('#remEditSubject').value,
+            dueDate: remEditDlg.querySelector('#remEditDue').value,
+            notes: remEditDlg.querySelector('#remEditNotes').value
+        });
+        showToast('Reminder updated.', 'success');
+        remEditDlg.close();
+    });
+    document.getElementById('remEditDeleteBtn').addEventListener('click', async () => {
+        const id = remEditDlg.querySelector('#remEditId').value;
+        if (!id) return;
+        showConfirmDialog({ title: 'Delete Reminder?', message: 'Are you sure?', onConfirm: () => { deleteDoc(doc(db, 'reminders', id)); remEditDlg.close(); showToast('Reminder deleted.'); } });
+    });
+
+async function generateAndShareMessage() {
+    const btn = document.getElementById('shareBtn');
+    const originalBtnText = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Preparing...';
+
+    try {
+        const sevenDaysFromNow = new Date();
+        sevenDaysFromNow.setDate(today.getDate() + 7);
+        const sevenDaysISO = sevenDaysFromNow.toISOString().split('T')[0];
+
+        const hwQuery = query(entriesCol, where("school", "==", currentSchool), where("class", "==", currentClass), where("section", "==", currentSection), where("dateStr", "==", todayISO), where("type", "==", "homework"), orderBy("createdAt", "desc"));
+        const cwQuery = query(entriesCol, where("school", "==", currentSchool), where("class", "==", currentClass), where("section", "==", currentSection), where("dateStr", "==", todayISO), where("type", "==", "classwork"), orderBy("createdAt", "desc"));
+        const remQuery = query(remindersCol, where("school", "==", currentSchool), where("class", "==", currentClass), where("section", "==", currentSection), where("dueDate", ">=", todayISO), where("dueDate", "<=", sevenDaysISO), orderBy("dueDate", "asc"));
+
+        const [hwSnap, cwSnap, remSnap] = await Promise.all([ getDocs(hwQuery), getDocs(cwQuery), getDocs(remQuery) ]);
+        
+        const messageParts = [];
+        const formattedDate = today.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+        messageParts.push(`Homework, Classwork & Reminders: ${formattedDate}`);
+        messageParts.push(`Class ${currentClass}-${currentSection}`);
+        let contentAdded = false;
+
+        if (!hwSnap.empty) {
+            let hwText = ['HOMEWORK'];
+            hwSnap.docs.forEach(doc => {
+                const data = doc.data();
+                const mode = data.mode || 'notebook';
+                const formattedMode = mode.charAt(0).toUpperCase() + mode.slice(1);
+                hwText.push(`- ${data.subject}: (${formattedMode}) ${rowSummary(data)}`);
+            });
+            messageParts.push(hwText.join('\n'));
+            contentAdded = true;
+        }
+
+        if (!cwSnap.empty) {
+            let cwText = ['CLASSWORK'];
+            cwSnap.docs.forEach(doc => {
+                const data = doc.data();
+                const mode = data.mode || 'notebook';
+                const formattedMode = mode.charAt(0).toUpperCase() + mode.slice(1);
+                cwText.push(`- ${data.subject}: (${formattedMode}) ${rowSummary(data)}`);
+            });
+            messageParts.push(cwText.join('\n'));
+            contentAdded = true;
+        }
+
+        if (!remSnap.empty) {
+            let remText = ['UPCOMING REMINDERS (Next 7 Days)'];
+            remSnap.docs.forEach(doc => {
+                const data = doc.data();
+                const [,, d] = data.dueDate.split('-');
+                const formattedDueDate = `${d}/${String(today.getMonth()+1).padStart(2,'0')}`;
+                remText.push(`- ${data.subject} (Due ${formattedDueDate}): ${data.notes || 'No details.'}`);
+            });
+            messageParts.push(remText.join('\n'));
+            contentAdded = true;
+        }
+
+        if (!contentAdded) {
+            messageParts.push("No new homework, classwork, or upcoming reminders found.");
+        }
+
+        const baseUrl = window.location.origin;
+        const viewUrl = new URL('index.html', baseUrl);
+        viewUrl.searchParams.set('school', currentSchool);
+        viewUrl.searchParams.set('class', currentClass);
+        viewUrl.searchParams.set('section', currentSection);
+
+        const baseMessage = messageParts.join('\n\n');
+        const linkIntroText = "\n\nImages are at";
+
+        const shareData = {
+            title: `Homework & Reminders: ${formattedDate}`,
+            url: viewUrl.href
+        };
+
+        if (navigator.share) {
+            // For native share, add the intro text before the URL is attached by the OS.
+            shareData.text = baseMessage + linkIntroText;
+            await navigator.share(shareData);
+        } else {
+            // For the clipboard fallback, manually add the intro text and the full link.
+            const fullMessageForClipboard = `${baseMessage}${linkIntroText}\n${viewUrl.href}`;
+            await navigator.clipboard.writeText(fullMessageForClipboard);
+            showToast('Update copied to clipboard!', 'success');
+        }
+
+    } catch (err) {
+        if (err.name !== 'AbortError') {
+            console.error("Share/Copy failed:", err);
+            showToast('Action failed or was cancelled.', 'error');
+        }
+    } finally {
+        btn.disabled = false;
+        btn.textContent = originalBtnText;
+    }
+}
+const addSchoolDlg = document.getElementById('addSchoolDlg');
+    document.getElementById('addSchoolCancel').addEventListener('click', () => { addSchoolDlg.close(); document.getElementById('schoolSelect').value = currentSchool; });
+    document.getElementById('addSchoolForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const schoolName = document.getElementById('newSchoolName').value.trim();
+        if (schoolName) {
+            const subject = encodeURIComponent("New School Request");
+            const body = encodeURIComponent(`Please add:\n${schoolName}`);
+            window.location.href = `mailto:unlikely@klasspad.com?subject=${subject}&body=${body}`;
+            addSchoolDlg.close();
+            document.getElementById('schoolSelect').value = currentSchool;
+        }
+    });
+
+    async function populateSchools(selectElement) {
+        const snap = await getDocs(query(schoolsCol, orderBy("name")));
+        const remote = snap.docs.map(d => d.data().name.trim()).filter(Boolean);
+        const all = [...new Set([...BUILTIN_SCHOOLS, ...remote])].sort();
+        selectElement.innerHTML = '';
+        all.forEach(s => selectElement.add(new Option(s, s)));
+        selectElement.add(new Option("Add a school…", ADD_VALUE));
+    }
+
+    function populateSelect(selectElement, options) {
+        selectElement.innerHTML = '';
+        options.forEach(opt => selectElement.add(new Option(opt, opt)));
+    }
+
+    async function init() {
+        const selects = { school: document.getElementById('schoolSelect'), grade: document.getElementById('gradeSelect'), section: document.getElementById('sectionSelect') };
+        for (let i = 1; i <= 10; i++) selects.grade.add(new Option(`Grade ${i}`, i));
+        ['A', 'B', 'C', 'D', 'E', 'F'].forEach(s => selects.section.add(new Option(`Section ${s}`, s)));
+        populateSelect(document.getElementById('entrySubject'), SUBJECTS);
+        populateSelect(document.getElementById('remSubject'), SUBJECTS);
+        populateSelect(document.getElementById('editSubject'), SUBJECTS.filter(s => s !== 'General'));
+        populateSelect(document.getElementById('remEditSubject'), SUBJECTS);
+        
+        await populateSchools(selects.school);
+        selects.school.value = currentSchool;
+        selects.grade.value = currentClass;
+        selects.section.value = currentSection;
+
+        const updateSelection = () => {
+            currentSchool = selects.school.value; currentClass = parseInt(selects.grade.value, 10); currentSection = selects.section.value;
+            localStorage.setItem("selectedSchool", currentSchool); localStorage.setItem("selectedClass", currentClass); localStorage.setItem("selectedSection", currentSection);
+            attachListeners();
+        };
+
+        selects.school.addEventListener('change', () => { if(selects.school.value === ADD_VALUE) { addSchoolDlg.showModal(); } else { updateSelection(); } });
+        selects.grade.addEventListener('change', updateSelection);
+        selects.section.addEventListener('change', updateSelection);
+
+        document.getElementById('todayLabel').textContent  = `• ${today.toLocaleDateString('en-GB')}`;
+        document.getElementById('todayLabel2').textContent = `• ${today.toLocaleDateString('en-GB')}`;
+        
+        const shareBtn = document.getElementById('shareBtn');
+        if (navigator.share) {
+            shareBtn.textContent = 'Share Update';
+        } else {
+            shareBtn.textContent = 'Copy Update';
+        }
+        shareBtn.addEventListener('click', generateAndShareMessage);
+        
+        updateEntryFormUI();
+        attachListeners();
+    }
+    init();
+</script>
+</body>
+</html>

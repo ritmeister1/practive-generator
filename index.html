@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Homework & Classwork</title>
+    <meta name="theme-color" content="#084742"/>
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/images/icon-192x192.png">
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css" />
+    
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-KL8SR322VX"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-KL8SR322VX');
+    </script>
+    <style>
+        :root {
+            --deep-jungle: #084742;
+            --sky-magenta: #D15BAA;
+            --office-green: #0F7A2C;
+            --alabaster: #F3F4F6;
+            --card-bg: #ffffff;
+            --ink: #111827;
+            --muted-ink: #4B5563;
+            --border-color: #E5E7EB;
+            --radius: 12px;
+            --gap: 20px;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+            background-color: var(--alabaster);
+            color: var(--ink);
+            -webkit-font-smoothing: antialiased;
+        }
+        .wrap {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: saturate(1.2) blur(10px);
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        header .bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            align-items: center;
+        }
+        select, input#dateSelector {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: var(--card-bg);
+            font-size: 15px;
+            font-weight: 500;
+            font-family: inherit;
+            color: var(--ink);
+            cursor: pointer;
+        }
+        select:focus, input#dateSelector:focus {
+            outline: 2px solid var(--sky-magenta);
+            border-color: var(--sky-magenta);
+        }
+        main {
+            padding-top: var(--gap);
+        }
+        h2 {
+            font-size: 24px;
+            margin: 0 0 var(--gap) 0;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--deep-jungle);
+            display: inline-block;
+        }
+        .content-grid {
+            display: grid;
+            gap: var(--gap);
+        }
+        .placeholder {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 40px 20px;
+            text-align: center;
+            color: var(--muted-ink);
+            font-weight: 500;
+            box-shadow: var(--shadow);
+        }
+
+        /* Entry Cards (Homework/Classwork) */
+        .entry-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+        .entry-card-header {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .entry-card-subject {
+            font-size: 18px;
+            font-weight: 700;
+        }
+        .entry-card-mode {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--muted-ink);
+            background-color: var(--alabaster);
+            padding: 4px 8px;
+            border-radius: 99px;
+        }
+        .entry-card-body {
+            padding: 16px;
+            font-size: 15px;
+            line-height: 1.6;
+            color: var(--muted-ink);
+        }
+        .entry-card-actions {
+            padding: 0 16px 16px;
+        }
+        .action-btn {
+            display: inline-block;
+            background-color: var(--office-green);
+            color: white;
+            padding: 8px 14px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            transition: background-color 0.2s;
+        }
+        .action-btn:hover {
+            background-color: #0b5a20;
+        }
+        .entry-card-photos {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 8px;
+            padding: 0 16px 16px;
+        }
+        .entry-card-photos a {
+            display: block;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .entry-card-photos img {
+            width: 100%;
+            height: 100px;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.2s ease-in-out;
+        }
+        .entry-card-photos a:hover img {
+            transform: scale(1.05);
+        }
+
+        /* Reminder Cards */
+        .reminder-card {
+            display: flex;
+            align-items: flex-start;
+            background-color: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 16px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+        }
+        .reminder-date {
+            flex-shrink: 0;
+            text-align: center;
+            margin-right: 16px;
+            padding: 8px;
+            background-color: var(--alabaster);
+            border-radius: 8px;
+            width: 60px;
+        }
+        .reminder-day {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--sky-magenta);
+            display: block;
+            line-height: 1.1;
+        }
+        .reminder-month {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--muted-ink);
+            text-transform: uppercase;
+            display: block;
+        }
+        .reminder-content { flex-grow: 1; }
+        .reminder-subject {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--ink);
+            margin-bottom: 4px;
+        }
+        .reminder-notes {
+            font-size: 14px;
+            color: var(--muted-ink);
+            line-height: 1.5;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        footer.small {
+            margin-top: 40px;
+            color: var(--muted-ink);
+            font-size: 12px;
+            text-align: center;
+            line-height: 1.6;
+        }
+        footer.small a {
+            color: var(--office-green);
+            font-weight: 600;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="wrap bar">
+            <select id="schoolSelect"></select>
+            <select id="gradeSelect"></select>
+            <select id="sectionSelect"></select>
+            <input type="text" id="dateSelector" placeholder="Select Date...">
+        </div>
+    </header>
+
+    <main class="wrap">
+        <section id="homeworkSection">
+            <h2 id="homeworkHeader"></h2>
+            <div id="homeworkList" class="content-grid"></div>
+        </section>
+
+        <section id="classworkSection" style="margin-top: 40px;">
+            <h2 id="classworkHeader"></h2>
+            <div id="classworkList" class="content-grid"></div>
+        </section>
+        
+        <section id="remindersSection" style="margin-top: 40px;">
+            <h2>Upcoming Reminders</h2>
+            <div id="remindersList" class="content-grid"></div>
+        </section>
+    </main>
+
+    <footer class="small">
+        <p>Disclaimer: This is NOT an official MSVV app. This is a “bored-and-slightly-annoyed parent” creation, stitched together so Kabir and Kavya can sort their school stuff without driving me insane. Suggestions, complaints, love letters and dad jokes can be sent to <a href="mailto:unlikely@klasspad.com">unlikely@klasspad.com</a>. All the data on this site is human generated and AI extracted. Humans and AI can make mistakes, so always double-check.</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/glightbox/dist/js/glightbox.min.js"></script>
+    
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+        import { getFirestore, collection, query, where, orderBy, onSnapshot, getDocs } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+        const firebaseConfig = { apiKey: "AIzaSyC7DdcAcWJtfPqEdl3XGS_Cu4pjJVH_3iI", authDomain: "homework-8bb7b.firebaseapp.com", projectId: "homework-8bb7b", storageBucket: "homework-8bb7b.firebasestorage.app", messagingSenderId: "715043358243", appId: "1:715043358243:web:12c6a4e9b7ca130b6a1396" };
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        
+        const entriesCol = collection(db, "entries");
+        const remindersCol = collection(db, "reminders");
+        const schoolsCol = collection(db, "schools");
+        
+        const BUILTIN_SCHOOLS = ["Modern School Vasant Vihar, Delhi", "Modern School Barakhamba Road, Delhi"];
+        const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        
+        const today = new Date();
+        const todayISO = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+        
+        const selects = {
+            school: document.getElementById('schoolSelect'),
+            grade: document.getElementById('gradeSelect'),
+            section: document.getElementById('sectionSelect'),
+            date: document.getElementById('dateSelector')
+        };
+        let unsubscribes = [];
+        let datePicker = null;
+        let lightbox = null;
+
+        // --- TEMPLATING & FORMATTING FUNCTIONS ---
+
+        const rowSummary = (e) => {
+            const d = (e.details || '').trim(), p = (e.page || '').trim(), x = (e.exercise || '').trim();
+            return (e.mode || 'notebook') === 'textbook' ? [p && `Page ${p}`, x && `Ex ${x}`].filter(Boolean).join(', ') || d || 'No details provided.' : d || 'No details provided.';
+        };
+
+        function formatDateForHeader(dateStr) {
+            const todayDate = new Date();
+            const yesterdayDate = new Date();
+            yesterdayDate.setDate(todayDate.getDate() - 1);
+            const todayStr = todayDate.toISOString().split('T')[0];
+            const yesterdayStr = yesterdayDate.toISOString().split('T')[0];
+            
+            const dateObj = new Date(dateStr + 'T12:00:00Z');
+            const options = { month: 'short', day: 'numeric' };
+            const friendlyDate = dateObj.toLocaleDateString('en-GB', options);
+
+            if (dateStr === todayStr) return `Today's (${friendlyDate})`;
+            if (dateStr === yesterdayStr) return `Yesterday's (${friendlyDate})`;
+            return `On ${friendlyDate}`;
+        }
+        
+        function createEntryCard(entry) {
+            const photoHTML = (entry.photoURLs && entry.photoURLs.length)
+                ? `<div class="entry-card-photos">${entry.photoURLs.map(url => `<a href="${url}" class="glightbox" data-gallery="gallery-${entry.id}"><img src="${url}" alt="Photo attachment"></a>`).join('')}</div>`
+                : '';
+            
+            let practiceSheetButton = '';
+            const school = selects.school.value;
+            const grade = selects.grade.value;
+            const pageNumber = (entry.page || '').trim();
+
+            if (school === "Modern School Vasant Vihar, Delhi" && grade === '4' && entry.subject === 'Maths' && pageNumber) {
+                practiceSheetButton = `<div class="entry-card-actions">
+                    <a href="practice.html?page=${pageNumber}" target="_blank" class="action-btn">Generate Practice Sheet (Experimental)</a>
+                </div>`;
+            }
+
+            return `<div class="entry-card" data-entry-id="${entry.id}">
+                        <div class="entry-card-header">
+                            <span class="entry-card-subject">${entry.subject}</span>
+                            <span class="entry-card-mode">${entry.mode || 'notebook'}</span>
+                        </div>
+                        <div class="entry-card-body">${rowSummary(entry)}</div>
+                        ${practiceSheetButton}
+                        ${photoHTML}
+                    </div>`;
+        }
+        
+        function createReminderCard(rem) {
+            const [year, month, day] = rem.dueDate.split('-');
+            return `<div class="reminder-card"><div class="reminder-date"><span class="reminder-day">${day}</span><span class="reminder-month">${MONTHS[parseInt(month, 10) - 1]}</span></div><div class="reminder-content"><div class="reminder-subject">${rem.subject}</div><div class="reminder-notes">${rem.notes || 'No details provided.'}</div></div></div>`;
+        }
+        
+        function renderContent(elementId, data, templateFn, placeholderText) {
+            const container = document.getElementById(elementId);
+            container.innerHTML = (!data || data.length === 0) ? `<div class="placeholder">${placeholderText}</div>` : data.map(templateFn).join('');
+            if (lightbox) { lightbox.reload(); }
+        }
+        
+        // --- DATA FETCHING & RENDERING ---
+
+        function attachListeners(school, grade, section, selectedDate) {
+            unsubscribes.forEach(unsub => unsub());
+            unsubscribes = [];
+
+            const baseQuery = (type) => query(entriesCol, where("school", "==", school), where("class", "==", parseInt(grade, 10)), where("section", "==", section), where("dateStr", "==", selectedDate), where("type", "==", type), orderBy("createdAt", "desc"));
+            const remQuery = query(remindersCol, where("school", "==", school), where("class", "==", parseInt(grade, 10)), where("section", "==", section), where("dueDate", ">=", todayISO), orderBy("dueDate", "asc"));
+
+            unsubscribes.push(onSnapshot(baseQuery('homework'), snap => renderContent('homeworkList', snap.docs.map(d => ({ id: d.id, ...d.data() })), createEntryCard, '🎉 No homework for the selected date!')));
+            unsubscribes.push(onSnapshot(baseQuery('classwork'), snap => renderContent('classworkList', snap.docs.map(d => ({ id: d.id, ...d.data() })), createEntryCard, 'No classwork posted for the selected date.')));
+            unsubscribes.push(onSnapshot(remQuery, snap => renderContent('remindersList', snap.docs.map(d => d.data()), createReminderCard, 'No upcoming reminders.')));
+        }
+        
+        // --- INITIALIZATION & EVENT HANDLING ---
+        
+        function updateSelection() {
+            const school = selects.school.value;
+            const grade = selects.grade.value;
+            const section = selects.section.value;
+            const date = selects.date.value;
+            
+            if (!date) return;
+
+            const params = new URLSearchParams(window.location.search);
+            params.set('school', school);
+            params.set('class', grade);
+            params.set('section', section);
+            params.set('date', date);
+            window.history.replaceState({}, '', `${window.location.pathname}?${params}`);
+
+            localStorage.setItem("selectedSchool", school);
+            localStorage.setItem("selectedClass", grade);
+            localStorage.setItem("selectedSection", section);
+            
+            const friendlyDateText = formatDateForHeader(date);
+            document.getElementById('homeworkHeader').textContent = `${friendlyDateText} Homework`;
+            document.getElementById('classworkHeader').textContent = `${friendlyDateText} Classwork`;
+
+            attachListeners(school, grade, section, date);
+        }
+
+        async function initializeDatePicker() {
+            if (datePicker) datePicker.destroy();
+            selects.date.value = '';
+            selects.date.placeholder = 'Loading dates...';
+
+            const q = query(entriesCol, where("school", "==", selects.school.value), where("class", "==", parseInt(selects.grade.value)), where("section", "==", selects.section.value));
+            const snap = await getDocs(q);
+            const enabledDates = [...new Set(snap.docs.map(doc => doc.data().dateStr))];
+            
+            const params = new URLSearchParams(window.location.search);
+            let initialDate = params.get('date') || todayISO;
+            if (!enabledDates.includes(initialDate) && enabledDates.length > 0) {
+                 initialDate = enabledDates.sort().reverse()[0];
+            }
+
+            datePicker = flatpickr(selects.date, {
+                dateFormat: "Y-m-d",
+                enable: enabledDates,
+                defaultDate: initialDate,
+                onChange: function(selectedDates, dateStr, instance) {
+                    updateSelection();
+                }
+            });
+            updateSelection();
+        }
+
+        async function init() {
+            for (let i = 1; i <= 10; i++) selects.grade.add(new Option(`Grade ${i}`, i));
+            ['A', 'B', 'C', 'D', 'E', 'F'].forEach(s => selects.section.add(new Option(`Section ${s}`, s)));
+
+            const snap = await getDocs(query(schoolsCol, orderBy("name")));
+            const remoteSchools = snap.docs.map(d => d.data().name.trim()).filter(Boolean);
+            const allSchools = [...new Set([...BUILTIN_SCHOOLS, ...remoteSchools])].sort();
+            allSchools.forEach(s => selects.school.add(new Option(s, s)));
+
+            const params = new URLSearchParams(window.location.search);
+            selects.school.value = params.get('school') || localStorage.getItem('selectedSchool') || BUILTIN_SCHOOLS[0];
+            selects.grade.value = params.get('class') || localStorage.getItem('selectedClass') || '1';
+            selects.section.value = params.get('section') || localStorage.getItem('selectedSection') || 'A';
+            
+            [selects.school, selects.grade, selects.section].forEach(sel => sel.addEventListener('change', initializeDatePicker));
+            
+            await initializeDatePicker();
+            
+            lightbox = GLightbox({ loop: true });
+        }
+
+        init();
+    </script>
+</body>
+</html>
